@@ -21,6 +21,8 @@ use error::TereError;
 mod panic_guard;
 use panic_guard::GuardWithHook;
 
+mod signal_cleanup;
+
 fn main() -> Result<(), TereError> {
     let cli_args = cli_args::get_cli_args()
         .try_get_matches()
@@ -34,6 +36,9 @@ fn main() -> Result<(), TereError> {
 
     //TODO: should this alternate screen etc initialization (and teardown) be done by the UI?
     //Now the mouse capture enabling (which is kind of similar) is handled there.
+    // Install the cleanup handlers before touching the terminal, so that the terminal is restored
+    // also when the process is terminated by a signal instead of returning normally.
+    signal_cleanup::install_cleanup_handlers();
     execute!(std::io::stderr(), terminal::EnterAlternateScreen)?;
     let res: Result<(std::path::PathBuf, DeprecationWarnings), TereError> = {
         // Use guards to ensure that we disable raw mode, show the cursor and leave the alternate

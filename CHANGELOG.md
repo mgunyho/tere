@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Restore the terminal state (cursor, raw mode and alternate screen) when the process is terminated by a signal such as `SIGTERM` (Github #111)
+
 
 ## 1.6.0 (2024-09-15)
 

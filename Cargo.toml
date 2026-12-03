@@ -30,8 +30,12 @@ features = ["wrap_help", "suggestions", "std", "derive", "usage"]
 [dev-dependencies]
 tempfile = "3.12"
 
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
+
 [target.'cfg(unix)'.dev-dependencies]
 rexpect = "0.5"
+libc = "0.2"
 
 [profile.release]
 lto = true
