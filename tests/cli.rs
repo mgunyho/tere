@@ -166,4 +166,34 @@ fn skip_first_run_prompt() -> Result<(), RexpectError> {
 
     Ok(())
 }
+
+#[test]
+fn sigterm_restores_terminal() -> Result<(), RexpectError> {
+    let mut cmd = get_cmd_no_first_run_prompt();
+    let tmp = tempdir().expect("error creating temporary folder");
+    cmd.current_dir(tmp.path())
+        .env("PWD", tmp.path().as_os_str());
+
+    let mut proc = run_app_with_cmd(cmd);
+
+    let pid = proc.process.child_pid.as_raw();
+    unsafe {
+        libc::kill(pid, libc::SIGTERM);
+    }
+
+    let output = proc.exp_eof()?;
+
+    // \u{1b}[?25h - show cursor
+    assert!(
+        output.contains("\x1b[?25h"),
+        "cursor was not shown after SIGTERM: {output:?}"
+    );
+    // \u{1b}[?1049l - exit alternate screen
+    assert!(
+        output.contains("\x1b[?1049l"),
+        "alternate screen was not exited after SIGTERM: {output:?}"
+    );
+
+    Ok(())
+}
 }
